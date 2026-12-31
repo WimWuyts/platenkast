@@ -235,7 +235,11 @@ async function sonosPoll(r){const st=tag(await soap(r.ip,'av','GetTransportInfo'
  if(!u||!album||room()!==r)return;const hit=all.find(x=>key(x.name)===key(album)&&x.artists.some(y=>y.name===by))||playing_on[r.id];
  const al=hit||{uri:'sonos:'+album,name:album,images:[]},t={uri:u[0],album:al,artists:hit?hit.artists:[{name:by}]};
  if(hit&&!paused)follow(al,t);if(st==='STOPPED')off=true;state({paused},t)}
-async function volume(){const r=room();$('vol').hidden=!r;groups();if(r)$('volr').value=tag(await soap(r.ip,'vol','GetGroupVolume',{InstanceID:0}),'CurrentVolume')}
+async function volume(){const r=room();$('vol').hidden=!r;groups();if(r){const v=tag(await soap(r.ip,'vol','GetGroupVolume',{InstanceID:0}),'CurrentVolume');if(Date.now()-keyTime>2000)$('volr').value=v}}
+let volTimer=0,keyTime=0;
+setInterval(()=>{const n=window.SonosNative;if(n&&n.volumeKeys)n.volumeKeys(!!room())},500);
+window.hwVolume=d=>{if(!room())return;keyTime=Date.now();$('volr').value=+$('volr').value+d*3;clearTimeout(volTimer);volTimer=setTimeout(()=>$('volr').onchange(),150);
+ $('busy').textContent='Volume '+$('volr').value;setTimeout(()=>{if(Date.now()-keyTime>=1400&&$('busy').textContent.startsWith('Volume'))$('busy').textContent=''},1500)};
 $('volr').onchange=async()=>{const r=room();if(r)try{await soap(r.ip,'vol','SetGroupVolume',{InstanceID:0,DesiredVolume:$('volr').value})}catch(e){$('err').textContent=e.message}};
 async function devices(){const d=await api('/me/player/devices'),sel=$('dev'),was=sel.value||ls.get('dev'),list=d.devices.filter(x=>!x.is_restricted);
  sel.replaceChildren(...[...list.map(x=>[x.id,x.name+(x.type==='Smartphone'?' (gsm)':'')]),...rooms.map(r=>['sonos:'+r.id,r.name+' (Sonos)'])].map(([v,n])=>{const o=el('option','',n);o.value=v;return o}));

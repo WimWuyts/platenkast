@@ -6,6 +6,7 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -28,6 +29,7 @@ public class MainActivity extends Activity {
         "(10\\.\\d{1,3}|192\\.168|172\\.(1[6-9]|2\\d|3[01]))\\.\\d{1,3}\\.\\d{1,3}";
     private WebView web;
     private volatile boolean trusted;
+    private volatile boolean volumeToSonos;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -40,6 +42,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView v, String url, Bitmap icon) {
                 trusted = url.startsWith(HOME);
+                volumeToSonos = false;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                 Uri u = req.getUrl();
@@ -63,6 +66,17 @@ public class MainActivity extends Activity {
             web.loadUrl(HOME + "?code=" + Uri.encode(u.getQueryParameter("code")));
     }
 
+    /** Speelt de plaat op een Sonos-kamer, dan regelen de volumeknoppen die kamer. */
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (volumeToSonos && (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN)
+                web.evaluateJavascript("window.hwVolume&&hwVolume(" + (k == KeyEvent.KEYCODE_VOLUME_UP ? 1 : -1) + ")", null);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     @Override public void onBackPressed() {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
@@ -73,6 +87,10 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        @JavascriptInterface public void volumeKeys(boolean on) {
+            if (trusted) volumeToSonos = on;
+        }
+
         /** Zoekt een Sonos-speaker op de wifi en geeft zijn IP-adres terug. */
         @JavascriptInterface public void discover(final int id) {
             if (!trusted) return;
