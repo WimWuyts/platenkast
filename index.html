@@ -40,7 +40,7 @@ input,select{font:inherit;background:#1d1815;color:#eee4d3;border:1px solid #6b5
 #tl li.now,#tl li.now i,#tl li.now em{color:#e8c493}#tl li.now b{font-weight:600}
 .pager{display:flex;justify-content:center;gap:14px;align-items:center;margin-top:28px}
 #setup{max-width:620px;margin:60px auto;padding:0 24px}#setup input{width:100%;margin:8px 0}#setup code{background:#0006;padding:2px 6px;border-radius:4px;user-select:all}
-.cube{min-width:0}#out{margin:0 0 12px}@media(max-width:700px){main{padding:12px;gap:20px}.cab{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}h1{font-size:24px}input[type=search]{flex:1}}.fr.leeg{visibility:hidden}.info .act{margin-bottom:6px}#busy{margin:0;min-height:1.4em}#vol{display:flex;gap:10px;align-items:center;margin:0 0 12px}#vol input{flex:1;padding:0}
+.cube{min-width:0}#out{margin:0 0 12px}@media(max-width:700px){main{padding:12px;gap:20px}.cab{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}h1{font-size:24px}input[type=search]{flex:1}}.fr.leeg{visibility:hidden}#grp{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 12px}#gcab .act{margin:4px 0 0;font-size:12px;padding:3px 10px}.kol{display:flex;flex-direction:column;align-items:flex-start}.kol .cel{width:100%}.info .act{margin-bottom:6px}#busy{margin:0;min-height:1.4em}#vol{display:flex;gap:10px;align-items:center;margin:0 0 12px}#vol input{flex:1;padding:0}
 main#app{display:block;max-width:1200px}.cab{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
 .cel{display:flex;flex-direction:column;min-width:0;background:none;text-align:left}.cel .cube{display:flex;align-items:flex-end;justify-content:center;padding:0 6%}
 .cel .fr{display:block;flex:none;width:100%;margin:0}.cel:hover .fr,.cel:focus-visible .fr{transform:translateY(-6px)}
@@ -53,12 +53,14 @@ main#app{display:block;max-width:1200px}.cab{grid-template-columns:repeat(6,minm
 <li style="display:list-item">Vink <b>Web API</b> en <b>Web Playback SDK</b> aan en bewaar.</li>
 <li style="display:list-item">Kopieer de <b>Client ID</b> en plak die hier. Het Client Secret heb je niet nodig.</li></ol>
 <input id="cid" aria-label="Client ID" placeholder="Client ID"></details><p><button class="act" id="login">Verbind met Spotify</button></p><p id="serr" role="alert"></p></div>
-<main id="app" hidden><section id="lib"><button class="act" id="nu" hidden></button><div class="bar"><h1>Platenkast van Wim</h1><input id="q" type="search" placeholder="Zoek artiest of album" aria-label="Zoek"><select id="sort" aria-label="Volgorde"><option value="new">Laatst toegevoegd</option><option value="art">Artiest A-Z</option><option value="year">Jaartal</option></select></div>
+<main id="app" hidden><section id="lib"><button class="act" id="nu" hidden></button><button class="act" id="gaps">＋ Aanvullen</button><div class="bar"><h1>Platenkast van Wim</h1><input id="q" type="search" placeholder="Zoek artiest of album" aria-label="Zoek"><select id="sort" aria-label="Volgorde"><option value="new">Laatst toegevoegd</option><option value="art">Artiest A-Z</option><option value="year">Jaartal</option></select></div>
 <div class="cab" id="cab"></div><div class="pager"><button class="act" id="prev">‹ Vorige</button><span id="pg" aria-live="polite"></span><button class="act" id="next">Volgende ›</button></div></section>
+<section id="gview" hidden><button class="act" id="gback">‹ Platenkast</button><div class="bar"><h1>Aanvullen</h1><select id="gsel" aria-label="Lijst"></select></div><p id="gmsg" role="status"></p><div class="cab" id="gcab"></div><div class="pager"><button class="act" id="gmore">Toon er meer</button></div></section>
 <aside id="play" hidden><button class="act" id="back">‹ Platenkast</button><div class="cols"><div><div class="deck wood" id="deck" style="background-color:#5a3620"><div class="mat"><div class="lp"><div class="spin"><div class="lbl" id="lbl"></div></div><div class="sheen"></div><div class="pin"></div></div></div><div class="arm"></div></div>
-<div class="info"><div class="sleeve" id="slv"></div><div><h2 id="t">Kies een plaat</h2><p id="a">Kies een hoes in de kast.</p><button class="act" id="playa" hidden>▶ Speel plaat</button><button class="act" id="pp" hidden>Pauze</button><button class="act" id="stop" hidden>■ Afzetten</button><button class="act" id="all" hidden>Alles stil</button><p id="busy" role="status"></p></div></div><div id="out" hidden><label>Speel op <select id="dev"></select></label> <a class="act" href="spotify:">Spotify openen</a></div><label id="vol" hidden>Volume <input type="range" id="volr" min="0" max="100"></label><p id="err" role="alert"></p></div><ol id="tl"></ol></div></aside></main><script>
+<div class="info"><div class="sleeve" id="slv"></div><div><h2 id="t">Kies een plaat</h2><p id="a">Kies een hoes in de kast.</p><button class="act" id="playa" hidden>▶ Speel plaat</button><button class="act" id="pp" hidden>Pauze</button><button class="act" id="stop" hidden>■ Afzetten</button><button class="act" id="all" hidden>Alles stil</button><p id="busy" role="status"></p></div></div><div id="out" hidden><label>Speel op <select id="dev"></select></label> <a class="act" href="spotify:">Spotify openen</a></div><div id="grp" hidden></div><label id="vol" hidden>Volume <input type="range" id="volr" min="0" max="100"></label><p id="err" role="alert"></p></div><ol id="tl"></ol></div></aside></main><script>const GAPS={"Klassiekers uit de toplijsten": ["The Velvet Underground|The Velvet Underground & Nico", "David Bowie|The Rise and Fall of Ziggy Stardust and the Spiders from Mars", "David Bowie|Low", "The Beatles|Revolver", "The Beatles|Abbey Road", "The Beach Boys|Pet Sounds", "Bob Dylan|Highway 61 Revisited", "Bob Dylan|Blood on the Tracks", "The Rolling Stones|Exile on Main St.", "The Stooges|Fun House", "Led Zeppelin|Led Zeppelin IV", "Pink Floyd|Wish You Were Here", "Neil Young|After the Gold Rush", "Joni Mitchell|Blue", "Marvin Gaye|What's Going On", "Stevie Wonder|Innervisions", "Miles Davis|Kind of Blue", "John Coltrane|A Love Supreme", "Nina Simone|Pastel Blues", "Fleetwood Mac|Rumours", "Patti Smith|Horses", "Television|Marquee Moon", "The Clash|London Calling", "Sex Pistols|Never Mind The Bollocks", "Kraftwerk|Trans-Europe Express", "Talking Heads|Remain in Light", "Joy Division|Closer", "Joy Division|Unknown Pleasures", "Prince|Sign O' the Times", "Michael Jackson|Off the Wall", "Sonic Youth|Daydream Nation", "Pixies|Doolittle", "The Stone Roses|The Stone Roses", "My Bloody Valentine|Loveless", "Nirvana|In Utero", "A Tribe Called Quest|The Low End Theory", "Massive Attack|Blue Lines", "Portishead|Dummy", "Jeff Buckley|Grace", "Björk|Homogenic", "Radiohead|OK Computer", "Lauryn Hill|The Miseducation of Lauryn Hill", "OutKast|Stankonia", "The Strokes|Is This It", "Arcade Fire|Funeral", "Amy Winehouse|Back to Black", "Frank Ocean|Blonde"], "In de lijn van je smaak": ["The Cure|Disintegration", "The Cure|Pornography", "Interpol|Turn On The Bright Lights", "Nick Cave & The Bad Seeds|The Boatman's Call", "Nick Cave & The Bad Seeds|Let Love In", "The Afghan Whigs|Gentlemen", "The Afghan Whigs|Black Love", "The Twilight Sad|Fourteen Autumns & Fifteen Winters", "Fontaines D.C.|Dogrel", "TOOL|Ænima", "Deftones|White Pony", "Nine Inch Nails|The Downward Spiral", "Queens of the Stone Age|Songs For The Deaf", "IDLES|Joy as an Act of Resistance.", "Shame|Songs of Praise", "Protomartyr|Relatives in Descent", "Preoccupations|Preoccupations", "Editors|The Back Room", "The National|Boxer", "The National|Alligator", "Mogwai|Young Team", "Slint|Spiderland", "Low|Double Negative", "Sigur Rós|Ágætis byrjun", "Godspeed You! Black Emperor|Lift Your Skinny Fists Like Antennas To Heaven", "Tricky|Maxinquaye", "Massive Attack|Mezzanine", "Portishead|Third", "Underworld|dubnobasswithmyheadman", "Daft Punk|Homework", "LCD Soundsystem|Sound of Silver", "Burial|Untrue", "James Blake|Overgrown", "Kendrick Lamar|good kid, m.A.A.d city", "Kendrick Lamar|To Pimp A Butterfly", "ROSALÍA|El Mal Querer", "Phoebe Bridgers|Stranger in the Alps", "Big Thief|U.F.O.F.", "Julien Baker|Turn Out the Lights", "U2|The Unforgettable Fire", "dEUS|The Ideal Crash", "dEUS|Worst Case Scenario", "Balthazar|Rats", "Arno|French Bazaar"], "Misschien vergeten": ["Echo & the Bunnymen|Ocean Rain", "Siouxsie and the Banshees|Juju", "Bauhaus|In The Flat Field", "The Sound|From The Lions Mouth", "The Chameleons|Script of the Bridge", "Killing Joke|Night Time", "The Jesus and Mary Chain|Psychocandy", "Cocteau Twins|Heaven or Las Vegas", "Slowdive|Souvlaki", "Ride|Nowhere", "The Smiths|The Queen Is Dead", "Depeche Mode|Violator", "New Order|Power, Corruption & Lies", "Screaming Trees|Dust", "Mark Lanegan|Bubblegum", "The Gutter Twins|Saturnalia", "Soundgarden|Superunknown", "Alice In Chains|Dirt", "Smashing Pumpkins|Siamese Dream", "Buffalo Tom|Let Me Come Over", "Sebadoh|Bakesale", "Morphine|Cure for Pain", "Sparklehorse|It's A Wonderful Life", "Grandaddy|The Sophtware Slump", "Elliott Smith|Either/Or", "PJ Harvey|To Bring You My Love", "PJ Harvey|Stories From The City, Stories From The Sea", "Girls Against Boys|Venus Luxure No. 1 Baby", "The Walkabouts|Devil's Road", "16 Horsepower|Sackcloth 'n' Ashes", "Madrugada|Industrial Silence", "Lamb|Lamb", "Moloko|Things To Make And Do", "Zita Swoon|I Paint Pictures On A Wedding Dress", "Ozark Henry|Birthmarks", "Evil Superstars|Boogie-Children-R-Us"]};
+
 const $=id=>document.getElementById(id),URI=location.origin+location.pathname,MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
-const SCOPE='streaming user-read-email user-read-private user-library-read user-modify-playback-state user-read-playback-state';
+const SCOPE='user-library-modify streaming user-read-email user-read-private user-library-read user-modify-playback-state user-read-playback-state';
 const ls={get:k=>localStorage.getItem(k),set:(k,v)=>localStorage.setItem(k,v),del:k=>localStorage.removeItem(k)};
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -91,32 +93,63 @@ $('sort').value=ls.get('sort')||'new';$('q').oninput=$('sort').onchange=()=>{ls.
 let shelfY=0,remote='';
 function openPlayer(){if(!$('play').hidden)return;shelfY=scrollY;$('lib').hidden=true;$('play').hidden=false;history.pushState({play:1},'');scrollTo(0,0)}
 function openShelf(){$('play').hidden=true;$('lib').hidden=false;$('nu').hidden=!current;if(current)$('nu').textContent='Draaitafel: '+current.name+' ›';scrollTo(0,shelfY)}
-onpopstate=()=>{if(history.state&&history.state.play){$('lib').hidden=true;$('play').hidden=false}else openShelf()};
+const plain=x=>x.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+const owned=(who_,name)=>all.some(a=>a.artists.some(x=>plain(x.name)===plain(who_))&&plain(strip(a.name))===plain(strip(name)));
+let gpos=0,gtoken=0;
+async function gshow(){const mine=gtoken,list_=GAPS[$('gsel').value].map(x=>x.split('|'));let shown=0;$('gmore').disabled=true;$('gmsg').textContent='Zoeken…';
+ while(gpos<list_.length&&shown<12){const[w,n]=list_[gpos++];if(owned(w,n))continue;
+  const d=await api('/search?type=album&limit=10&q='+encodeURIComponent(n+' '+w));if(mine!==gtoken)return;
+  const c=d.albums.items.filter(x=>x&&x.artists.some(y=>plain(y.name)===plain(w))&&plain(strip(x.name))===plain(strip(n))).sort((x,y)=>x.total_tracks-y.total_tracks).find(x=>x.total_tracks>=4);
+  if(!c||all.some(a=>a.uri===c.uri))continue;shown++;
+  const box=el('div','kol'),cel=btn(c,'cel'),cube=el('span','cube'),f=el('span','fr'),cap=el('span','cap'),add=el('button','act','+ In mijn kast');f.style.backgroundImage=art(c,1);cube.append(f);
+  cap.append(el('b','',w),el('span','',c.name+' · '+c.release_date.slice(0,4)));cel.append(cube,cap);cel.onclick=()=>{location.href=c.uri};
+  add.onclick=async()=>{add.disabled=true;try{await api('/me/library?uris='+encodeURIComponent(c.uri),{method:'PUT'});const full=await api('/albums/'+c.id);all.unshift(full);refresh();add.textContent='✓ In je kast'}
+    catch(e){add.disabled=false;if(/403|401/.test(e.message)){$('gmsg').textContent='Spotify vraagt eenmalig extra toestemming.';ls.del('rt');setup('Meld je opnieuw aan om albums te kunnen toevoegen.')}else $('gmsg').textContent=e.message}};
+  box.append(cel,add);$('gcab').append(box)}
+ $('gmore').disabled=gpos>=list_.length;$('gmsg').textContent=$('gcab').children.length?'':'Deze lijst heb je al volledig.'}
+function gload(){gtoken++;gpos=0;$('gcab').replaceChildren();gshow().catch(e=>$('gmsg').textContent=e.message)}
+$('gsel').append(...Object.keys(GAPS).map(k=>el('option','',k)));$('gsel').onchange=gload;$('gmore').onclick=()=>gshow().catch(e=>$('gmsg').textContent=e.message);
+$('gaps').onclick=()=>{if(!done){$('gaps').textContent='Kast laadt nog…';setTimeout(()=>$('gaps').textContent='＋ Aanvullen',1500);return}$('lib').hidden=true;$('gview').hidden=false;history.pushState({gaps:1},'');scrollTo(0,0);gload()};
+$('gback').onclick=()=>history.back();
+onpopstate=()=>{if(history.state&&history.state.gaps){$('lib').hidden=true;$('play').hidden=true;$('gview').hidden=false;return}$('gview').hidden=true;if(history.state&&history.state.play){$('lib').hidden=true;$('play').hidden=false}else openShelf()};
 $('back').onclick=()=>history.back();$('nu').onclick=openPlayer;
 $('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};
 async function load(){for(let o=0;;o+=50){const d=await api('/me/albums?limit=50&offset='+o);all.push(...d.items.map(i=>i.album));done=!d.next;if(o===0||done)refresh();else{filter();$('pg').textContent=`${page+1} / ${Math.ceil(view.length/36)} · ${view.length} albums (laden…)`;$('next').disabled=false}if(done)break}}
 function mmss(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function mark(){document.querySelectorAll('#tl li.tr').forEach(l=>l.classList.toggle('now',l.dataset.uri===playing))}
-async function list(a){const tr=[...a.tracks.items];for(let o=tr.length;o<a.tracks.total;o+=50){const d=await api(`/albums/${a.id}/tracks?limit=50&offset=${o}`);tr.push(...d.items);if(!d.items.length)break}
+const strip=n=>n.replace(/\s*([(\[][^)\]]*(deluxe|extended|expanded|anniversary|bonus|special|collector|super|legacy|spilled|tour|reissue|redux|edition|remaster)[^)\]]*[)\]]|\s-\s[^-]*(deluxe|extended|expanded|anniversary|bonus|special edition|remaster)[^-]*)/gi,'').trim();
+const key=n=>strip(n).toLowerCase(),EXTRA=/\b(demo|bonus|remix|live|instrumental|outtake|alternate|acoustic|radio edit|acappella|voice memo|rehearsal|early version|b-side)\b/i;
+async function tracksOf(id,total){const tr=[];for(let o=0;o<(total||1);o+=50){const d=await api(`/albums/${id}/tracks?limit=50&offset=${o}`);tr.push(...d.items);total=d.total;if(!d.next)break}return tr}
+// Alleen de officiële plaat: liefst de gewone uitgave, anders de extra's achteraan weglaten.
+async function official(a){if(a.off)return a.off;let id=a.id,uri=a.uri,tr=null;
+ if(strip(a.name)!==a.name&&a.artists[0]){try{const d=await api('/search?type=album&limit=10&q='+encodeURIComponent(strip(a.name)+' '+a.artists[0].name));
+   const c=d.albums.items.filter(x=>x&&x.album_type==='album'&&x.artists[0].name===a.artists[0].name&&x.name.toLowerCase()===key(a.name)&&x.total_tracks>=5&&x.total_tracks<(a.total_tracks||a.tracks.total)).sort((x,y)=>x.total_tracks-y.total_tracks)[0];
+   if(c){id=c.id;uri=c.uri;tr=await tracksOf(c.id,c.total_tracks)}}catch(e){}}
+ let cutTail=false;
+ if(!tr){tr=[...a.tracks.items];if(tr.length<a.tracks.total)tr=await tracksOf(a.id,a.tracks.total);
+  if(!/\b(live|remix|unplugged|demos?|acoustic)\b/i.test(strip(a.name))){let k=tr.length;while(k>1&&/[-(\[]/.test(tr[k-1].name)&&EXTRA.test(tr[k-1].name.replace(/^[^-(\[]*/,'')))k--;if(k<tr.length){tr=tr.slice(0,k);cutTail=true}}}
+ return a.off={id,uri,tr,cutTail}}
+async function list(a){const o=await official(a),tr=o.tr;
  if(current!==a)return;$('tl').replaceChildren();const half=Math.ceil(tr.length/2);
  tr.forEach((t,k)=>{if(k===0||k===half)$('tl').append(el('li','side','Kant '+(k?'B':'A')));const l=el('li','tr');l.tabIndex=0;l.setAttribute('role','button');l.dataset.uri=t.uri;
   l.append(el('i','',k+1),el('b','',t.name),el('em','',mmss(t.duration_ms)));l.onclick=()=>start(a,t.uri,k+1);l.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();start(a,t.uri,k+1)}};$('tl').append(l)});mark()}
 let force=false,off=false,prevDev='',working=0,chain=Promise.resolve();
+async function body(a,uri){const o=await official(a);return o.cutTail?{uris:o.tr.map(t=>t.uri),...(uri&&{offset:{uri}})}:{context_uri:o.uri,...(uri&&{offset:{uri}})}}
 function run(f){working++;$('busy').textContent='Even wachten…';return chain=chain.then(f).catch(e=>$('err').textContent=e.message).then(()=>{if(!--working){$('busy').textContent='';setTimeout(poll,600)}})}
 function start(a,uri,n=1){return run(async()=>{off=false;$('err').textContent='';const r=room();if(r){await sonosPlay(r,a,n);return}if(NAT)await only(null);
   if(MOB&&!force&&!NAT){const p=await api('/me/player');if(p&&p.device&&p.device.is_restricted){
-   try{await api('/me/player/play',{method:'PUT',body:JSON.stringify({context_uri:a.uri,...(uri&&{offset:{uri}})})});setTimeout(poll,800)}
+   try{await api('/me/player/play',{method:'PUT',body:JSON.stringify(await body(a,uri))});setTimeout(poll,800)}
    catch(e){const l=el('a','act','Open dit album in Spotify');l.href=a.uri;$('err').replaceChildren(el('span','','Je muziek speelt op '+p.device.name+'. Start dit album daar via Spotify. '),l)}
    return}}
   force=false;if(MOB){await devices();device=$('dev').value;if(!device)throw new Error('Geen speler gevonden. Open Spotify op je gsm, kom terug en tik opnieuw.')}
   if(!device)throw new Error('De speler is nog niet klaar. Wacht even en klik opnieuw.');
-  if(player)player.activateElement();await api('/me/player/play?device_id='+device,{method:'PUT',body:JSON.stringify({context_uri:a.uri,...(uri&&{offset:{uri}})})})})}
+  if(player)player.activateElement();await api('/me/player/play?device_id='+device,{method:'PUT',body:JSON.stringify(await body(a,uri))})})}
 function follow(al,t){if(al.uri===remote)return;const prev=remote;remote=al.uri;
  if(current&&same(current,al,t))return;
  if(current&&!$('play').hidden&&current.uri!==prev)return;
- const a=all.find(x=>x.uri===al.uri)||all.find(x=>x.name===al.name&&who(x)===who(t))||{id:al.uri.split(':').pop(),uri:al.uri,name:al.name,images:al.images,artists:t.artists,release_date:'',tracks:{items:[],total:50}};
+ const a=all.find(x=>same(x,al,t))||{id:al.uri.split(':').pop(),uri:al.uri,name:al.name,images:al.images,artists:t.artists,release_date:'',tracks:{items:[],total:50}};
  current=a;show(a);$('slv').style.backgroundImage=art(a);$('lbl').style.backgroundImage=art(a,1);if(!$('lib').hidden){$('nu').hidden=false;$('nu').textContent='Draaitafel: '+a.name+' ›'}}
-const same=(a,al,t)=>a.uri===al.uri||a.name===al.name&&who(a)===who(t);
+const same=(a,al,t)=>a.uri===al.uri||a.off&&a.off.uri===al.uri||key(a.name)===key(al.name)&&a.artists.some(x=>t.artists.some(y=>y.name===x.name));
 function show(a){$('t').textContent=a.name;$('a').textContent=who(a)+(a.release_date?' · '+a.release_date.slice(0,4):'');$('err').textContent='';$('tl').replaceChildren();list(a).catch(e=>$('err').textContent=e.message)}
 function pick(a,from){const r1=from.getBoundingClientRect();current=a;openPlayer();$('deck').className='deck wood';$('pp').hidden=true;$('playa').hidden=false;
  const r2=$('slv').getBoundingClientRect(),f=el('div','fly');f.style.backgroundImage=art(a,1);$('slv').style.backgroundImage='';$('lbl').style.backgroundImage='';
@@ -137,27 +170,33 @@ async function soap(ip,svc,action,args={}){const[path,name]=SVC[svc],type=`urn:s
  try{return xml(await native(id=>NAT.soap(id,ip,path,type+'#'+action,body)))}
  catch(e){const c=(e.message.match(/<errorCode>(\d+)/)||[])[1];throw new Error(c?`Sonos weigert ${action} (code ${c}).`:e.message)}}
 async function findRooms(){const ip=await native(id=>NAT.discover(id)),state=xml(tag(await soap(ip,'zone','GetZoneGroupState'),'ZoneGroupState'));
+ players=[...state.getElementsByTagName('ZoneGroupMember')].filter(x=>x.getAttribute('Invisible')!=='1').map(x=>({id:x.getAttribute('UUID'),name:x.getAttribute('ZoneName'),ip:new URL(x.getAttribute('Location')).hostname,coord:x.parentNode.getAttribute('Coordinator')}));
  rooms=[...state.getElementsByTagName('ZoneGroup')].map(g=>{const id=g.getAttribute('Coordinator'),m=[...g.getElementsByTagName('ZoneGroupMember')],c=m.find(x=>x.getAttribute('UUID')===id),
   name=[...new Set(m.filter(x=>x.getAttribute('Invisible')!=='1').map(x=>x.getAttribute('ZoneName')))].join(' + ');
   return c&&name?{id,name,ip:new URL(c.getAttribute('Location')).hostname}:null}).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'nl'))}
+let players=[];
+function groups(){const r=room(),g=$('grp');g.hidden=!r||players.length<2;if(g.hidden)return;g.replaceChildren(el('span','','Samen met:'),...players.filter(p=>p.id!==r.id).map(p=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=p.coord===r.id;
+  c.onchange=()=>run(async()=>{if(c.checked)await soap(p.ip,'av','SetAVTransportURI',{InstanceID:0,CurrentURI:'x-rincon:'+r.id,CurrentURIMetaData:''});else await soap(p.ip,'av','BecomeCoordinatorOfStandaloneGroup',{InstanceID:0});
+   await new Promise(s=>setTimeout(s,1200));await findRooms();await devices();$('dev').value='sonos:'+r.id;prevDev=$('dev').value;groups()});l.append(c,' '+p.name);return l}))}
 const room=()=>rooms.find(r=>'sonos:'+r.id===$('dev').value);
 let started=new Set(JSON.parse(ls.get('started')||'[]'));
 async function only(r){for(const id of started){const o=rooms.find(x=>x.id===id);if(o&&(!r||o.id!==r.id))await soap(o.ip,'av','Pause',{InstanceID:0}).catch(()=>{})}
  started=new Set(r?[r.id]:[]);ls.set('started',JSON.stringify([...started]))}
-const queued={},hms=ms=>[ms/3600000,ms/60000%60,ms/1000%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
-async function sonosPlay(r,a,n){const enc='spotify%3aalbum%3a'+a.id,av=(act,args)=>soap(r.ip,'av',act,{InstanceID:0,...args});
+const playing_on={},queued={},hms=ms=>[ms/3600000,ms/60000%60,ms/1000%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':');
+async function sonosPlay(r,a,n){const o=await official(a),enc='spotify%3aalbum%3a'+o.id,av=(act,args)=>soap(r.ip,'av',act,{InstanceID:0,...args});
  const meta=`<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"><item id="00040000${enc}" restricted="true"><dc:title>${esc(a.name)}</dc:title><upnp:class>object.container.album.musicAlbum</upnp:class><desc id="cdudn" nameSpace="urn:schemas-rinconnetworks-com:metadata-1-0/">SA_RINCON2311_X_#Svc2311-0-Token</desc></item></DIDL-Lite>`;
- if(queued[r.id]===a.id&&tag(xml(tag(await av('GetPositionInfo'),'TrackMetaData')||'<x/>'),'upnp:album')===a.name){await av('Seek',{Unit:'TRACK_NR',Target:n});await av('Play',{Speed:1});await only(r);return}
+ playing_on[r.id]=a;if(queued[r.id]===o.id&&tag(xml(tag(await av('GetPositionInfo'),'TrackMetaData')||'<x/>'),'upnp:album').toLowerCase().startsWith(key(a.name))){await av('Seek',{Unit:'TRACK_NR',Target:n});await av('Play',{Speed:1});await only(r);return}
  await av('RemoveAllTracksFromQueue');
  try{await av('AddURIToQueue',{EnqueuedURI:'x-rincon-cpcontainer:1004206c'+enc,EnqueuedURIMetaData:meta,DesiredFirstTrackNumberEnqueued:0,EnqueueAsNext:0})}
  catch(e){throw new Error(e.message+' Controleer in de Sonos-app of Spotify als dienst gekoppeld is.')}
- queued[r.id]=a.id;await av('SetAVTransportURI',{CurrentURI:`x-rincon-queue:${r.id}#0`,CurrentURIMetaData:''});await av('Seek',{Unit:'TRACK_NR',Target:n});await av('Play',{Speed:1});await only(r)}
+ if(o.cutTail){const all_=(a.total_tracks||a.tracks.total);await av('RemoveTrackRangeFromQueue',{UpdateID:0,StartingIndex:o.tr.length+1,NumberOfTracks:all_-o.tr.length})}
+ queued[r.id]=o.id;await av('SetAVTransportURI',{CurrentURI:`x-rincon-queue:${r.id}#0`,CurrentURIMetaData:''});await av('Seek',{Unit:'TRACK_NR',Target:n});await av('Play',{Speed:1});await only(r)}
 async function sonosPoll(r){const st=tag(await soap(r.ip,'av','GetTransportInfo',{InstanceID:0}),'CurrentTransportState'),pos=await soap(r.ip,'av','GetPositionInfo',{InstanceID:0});
  paused=!(st==='PLAYING'||st==='TRANSITIONING');const m=xml(tag(pos,'TrackMetaData')||'<x/>'),album=tag(m,'upnp:album'),by=tag(m,'dc:creator'),u=decodeURIComponent(tag(pos,'TrackURI')).match(/spotify:track:\w+/);
- if(!u||!album||room()!==r)return;const hit=all.find(x=>x.name===album&&x.artists.some(y=>y.name===by))||all.find(x=>x.name===album);
+ if(!u||!album||room()!==r)return;const hit=all.find(x=>key(x.name)===key(album)&&x.artists.some(y=>y.name===by))||playing_on[r.id];
  const al=hit||{uri:'sonos:'+album,name:album,images:[]},t={uri:u[0],album:al,artists:hit?hit.artists:[{name:by}]};
  if(hit&&!paused)follow(al,t);if(st==='STOPPED')off=true;state({paused},t)}
-async function volume(){const r=room();$('vol').hidden=!r;if(r)$('volr').value=tag(await soap(r.ip,'vol','GetGroupVolume',{InstanceID:0}),'CurrentVolume')}
+async function volume(){const r=room();$('vol').hidden=!r;groups();if(r)$('volr').value=tag(await soap(r.ip,'vol','GetGroupVolume',{InstanceID:0}),'CurrentVolume')}
 $('volr').onchange=async()=>{const r=room();if(r)try{await soap(r.ip,'vol','SetGroupVolume',{InstanceID:0,DesiredVolume:$('volr').value})}catch(e){$('err').textContent=e.message}};
 async function devices(){const d=await api('/me/player/devices'),sel=$('dev'),was=sel.value||ls.get('dev'),list=d.devices.filter(x=>!x.is_restricted);
  sel.replaceChildren(...[...list.map(x=>[x.id,x.name+(x.type==='Smartphone'?' (gsm)':'')]),...rooms.map(r=>['sonos:'+r.id,r.name+' (Sonos)'])].map(([v,n])=>{const o=el('option','',n);o.value=v;return o}));
@@ -175,10 +214,10 @@ window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Platen
 const roomOf=v=>rooms.find(r=>'sonos:'+r.id===v),sav=(r,act,args)=>soap(r.ip,'av',act,{InstanceID:0,...args});
 async function halt(dev,act){const r=roomOf(dev);if(r)await sav(r,act);else await api('/me/player/pause?device_id='+dev,{method:'PUT'})}
 // Wat speelt er op dit toestel, en waar zit de naald?
-async function snapshot(dev){const r=roomOf(dev);if(r){if(tag(await sav(r,'GetTransportInfo'),'CurrentTransportState')!=='PLAYING')return null;
+async function snapshot(dev){const r=roomOf(dev);if(r){if(!/PLAYING|TRANSITIONING/.test(tag(await sav(r,'GetTransportInfo'),'CurrentTransportState'))||/PAUSED/.test(tag(await sav(r,'GetTransportInfo'),'CurrentTransportState')))return null;
    const p=await sav(r,'GetPositionInfo'),name=tag(xml(tag(p,'TrackMetaData')||'<x/>'),'upnp:album'),[h,m,sec]=tag(p,'RelTime').split(':').map(Number);
-   return{album:all.find(x=>x.name===name),n:+tag(p,'Track')||1,ms:((h*60+m)*60+sec)*1000||0}}
- const p=await api('/me/player');if(!p||!p.is_playing||!p.item||p.device.id!==dev)return null;const album=all.find(x=>x.uri===p.item.album.uri);let n=p.item.track_number;
+   return{album:playing_on[r.id]||all.find(x=>key(x.name)===key(name)),n:+tag(p,'Track')||1,ms:((h*60+m)*60+sec)*1000||0}}
+ const p=await api('/me/player');if(!p||!p.is_playing||!p.item||p.device.id!==dev)return null;const album=all.find(x=>same(x,p.item.album,p.item));let n=p.item.track_number;
  if(album&&p.item.disc_number>1){const d=await api(`/albums/${album.id}/tracks?limit=50`);n=d.items.findIndex(t=>t.uri===p.item.uri)+1||1}
  return{album,n,ms:p.progress_ms}}
 async function resume(dev,a,n,ms){const r=roomOf(dev);if(r){await sonosPlay(r,a,n);if(ms>3000)await sav(r,'Seek',{Unit:'REL_TIME',Target:hms(ms)})}
@@ -190,7 +229,7 @@ $('stop').onclick=()=>run(async()=>{if(!MOB)await player.pause();else{const r=ro
 $('all').onclick=()=>run(async()=>{await Promise.all(rooms.map(r=>sav(r,'Pause').catch(()=>{})));await api('/me/player/pause',{method:'PUT'}).catch(()=>{});
  started.clear();ls.set('started','[]');off=true;playing='';$('deck').className='deck wood';$('pp').hidden=$('stop').hidden=true;$('playa').hidden=!current;mark();$('err').textContent=''});
 $('dev').onchange=()=>{const from=prevDev,to=$('dev').value;prevDev=to;force=true;ls.set('dev',to);$('err').textContent='';
- run(async()=>{await volume();const now=from&&from!==to&&await snapshot(from);if(!now)return;
+ run(async()=>{volume().catch(()=>{});groups();const now=from&&from!==to&&await snapshot(from);if(!now)return;
   if(!now.album){$('err').textContent='Deze muziek komt niet uit je kast. Kies een plaat om hier te starten.';return}
   await halt(from,'Pause');off=false;await resume(to,now.album,now.n,now.ms)})};
 (async()=>{const p=new URLSearchParams(location.search),code=p.get('code');
