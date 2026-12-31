@@ -40,16 +40,23 @@ input,select{font:inherit;background:#1d1815;color:#eee4d3;border:1px solid #6b5
 #tl li.now,#tl li.now i,#tl li.now em{color:#e8c493}#tl li.now b{font-weight:600}
 .pager{display:flex;justify-content:center;gap:14px;align-items:center;margin-top:28px}
 #setup{max-width:620px;margin:60px auto;padding:0 24px}#setup input{width:100%;margin:8px 0}#setup code{background:#0006;padding:2px 6px;border-radius:4px;user-select:all}
-.cube{min-width:0}#out{margin:0 0 12px}@media(max-width:700px){main{padding:12px;gap:20px}.cab{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}h1{font-size:24px}input[type=search]{flex:1}}.fr.leeg{visibility:hidden}</style></head><body><div id="setup" hidden><h1>Platenkast koppelen</h1><p>Eenmalig: klik op <b>Verbind met Spotify</b> en geef toestemming.</p><details><summary>Koppeling opnieuw instellen</summary><ol style="list-style:decimal;padding-left:20px">
+.cube{min-width:0}#out{margin:0 0 12px}@media(max-width:700px){main{padding:12px;gap:20px}.cab{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}h1{font-size:24px}input[type=search]{flex:1}}.fr.leeg{visibility:hidden}
+main#app{display:block;max-width:1200px}.cab{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.cel{display:flex;flex-direction:column;min-width:0;background:none;text-align:left}.cel .cube{display:flex;align-items:flex-end;justify-content:center;padding:0 6%}
+.cel .fr{display:block;flex:none;width:100%;margin:0}.cel:hover .fr,.cel:focus-visible .fr{transform:translateY(-6px)}
+.cap{display:block;background:#2b1a0ecc;padding:5px 7px;font-size:12px;line-height:1.3;height:4.6em;overflow:hidden;border-radius:0 0 3px 3px}.cap b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1d9b5}
+#play{max-width:1000px;margin:auto}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start}#back,#nu{margin-bottom:16px}
+@media(max-width:900px){.cab{grid-template-columns:repeat(4,minmax(0,1fr))}.cols{grid-template-columns:1fr;gap:0}}
+@media(max-width:600px){main#app{padding:12px}.cab{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px}.cap{font-size:11px}}</style></head><body><div id="setup" hidden><h1>Platenkast koppelen</h1><p>Eenmalig: klik op <b>Verbind met Spotify</b> en geef toestemming.</p><details><summary>Koppeling opnieuw instellen</summary><ol style="list-style:decimal;padding-left:20px">
 <li style="display:list-item">Ga naar <a href="https://developer.spotify.com/dashboard" target="_blank" style="color:#e8c493">developer.spotify.com/dashboard</a> en kies <b>Create app</b>.</li>
 <li style="display:list-item">Redirect URI, exact zo: <code>http://127.0.0.1:8888/</code></li>
 <li style="display:list-item">Vink <b>Web API</b> en <b>Web Playback SDK</b> aan en bewaar.</li>
 <li style="display:list-item">Kopieer de <b>Client ID</b> en plak die hier. Het Client Secret heb je niet nodig.</li></ol>
 <input id="cid" aria-label="Client ID" placeholder="Client ID"></details><p><button class="act" id="login">Verbind met Spotify</button></p><p id="serr" role="alert"></p></div>
-<main id="app" hidden><section><div class="bar"><h1>Platenkast van Wim</h1><input id="q" type="search" placeholder="Zoek artiest of album" aria-label="Zoek"><select id="sort" aria-label="Volgorde"><option value="new">Laatst toegevoegd</option><option value="art">Artiest A-Z</option></select></div>
+<main id="app" hidden><section id="lib"><button class="act" id="nu" hidden></button><div class="bar"><h1>Platenkast van Wim</h1><input id="q" type="search" placeholder="Zoek artiest of album" aria-label="Zoek"><select id="sort" aria-label="Volgorde"><option value="new">Laatst toegevoegd</option><option value="art">Artiest A-Z</option><option value="year">Jaartal</option></select></div>
 <div class="cab" id="cab"></div><div class="pager"><button class="act" id="prev">‹ Vorige</button><span id="pg" aria-live="polite"></span><button class="act" id="next">Volgende ›</button></div></section>
-<aside><div class="deck wood" id="deck" style="background-color:#5a3620"><div class="mat"><div class="lp"><div class="spin"><div class="lbl" id="lbl"></div></div><div class="sheen"></div><div class="pin"></div></div></div><div class="arm"></div></div>
-<div class="info"><div class="sleeve" id="slv"></div><div><h2 id="t">Kies een plaat</h2><p id="a">Klik op een hoes of een rug.</p><button class="act" id="pp" hidden>Pauze</button></div></div><div id="out" hidden><label>Speel op <select id="dev"></select></label> <a class="act" href="spotify:">Spotify openen</a></div><p id="err" role="alert"></p><ol id="tl"></ol></aside></main><script>
+<aside id="play" hidden><button class="act" id="back">‹ Platenkast</button><div class="cols"><div><div class="deck wood" id="deck" style="background-color:#5a3620"><div class="mat"><div class="lp"><div class="spin"><div class="lbl" id="lbl"></div></div><div class="sheen"></div><div class="pin"></div></div></div><div class="arm"></div></div>
+<div class="info"><div class="sleeve" id="slv"></div><div><h2 id="t">Kies een plaat</h2><p id="a">Kies een hoes in de kast.</p><button class="act" id="pp" hidden>Pauze</button></div></div><div id="out" hidden><label>Speel op <select id="dev"></select></label> <a class="act" href="spotify:">Spotify openen</a></div><p id="err" role="alert"></p></div><ol id="tl"></ol></div></aside></main><script>
 const $=id=>document.getElementById(id),URI=location.origin+location.pathname,MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
 const SCOPE='streaming user-read-email user-read-private user-library-read user-modify-playback-state user-read-playback-state';
 const ls={get:k=>localStorage.getItem(k),set:(k,v)=>localStorage.setItem(k,v),del:k=>localStorage.removeItem(k)};
@@ -70,17 +77,22 @@ async function api(path,opt={}){for(let i=0;i<5;i++){const r=await fetch('https:
 let all=[],view=[],page=0,player,device,current,playing='',done=false;
 const art=(a,small)=>a.images.length?`url("${a.images[small&&a.images[1]?1:0].url}")`:'none';
 const who=a=>a.artists.map(x=>x.name).join(', ');
-const tones=[['#e9e2d0','#222'],['#1c1c1c','#ddd'],['#7d2b24','#f3e6d0'],['#203246','#dfe6ee'],['#d8b55b','#241c0c'],['#39503f','#e8eee4']];
-function btn(a,cls){const b=el('button',cls);b.title=a.name+' – '+who(a);b.setAttribute('aria-label',b.title);b.onclick=()=>pick(a,b);return b}
+function btn(a,cls){const b=el('button',cls);b.title=a.name+' – '+who(a);b.setAttribute('aria-label',b.title);return b}
 function filter(){const q=$('q').value.toLowerCase();view=all.filter(a=>(a.name+' '+who(a)).toLowerCase().includes(q));
- if($('sort').value==='art')view.sort((x,y)=>who(x).localeCompare(who(y),'nl')||x.release_date.localeCompare(y.release_date))}
-function draw(){const pages=Math.max(1,Math.ceil(view.length/36));page=Math.min(page,pages-1);const s=view.slice(page*36,page*36+36);$('cab').replaceChildren();
- for(let c=0;c<12;c++){const cube=el('div','cube');
-  for(const a of [s[12+c*2],s[13+c*2]])if(a){const b=btn(a,'sp'),[bg,fg]=tones[(a.name.length+who(a).length)%tones.length];b.style.background=bg;b.style.color=fg;b.textContent=who(a).toUpperCase()+'  ·  '+a.name;cube.append(b)}
-  if(s[c]){const f=btn(s[c],'fr');f.style.backgroundImage=art(s[c],1);cube.append(f)}$('cab').append(cube)}
+ const year=a=>a.release_date.slice(0,4),byWho=(x,y)=>who(x).localeCompare(who(y),'nl'),byName=(x,y)=>x.name.localeCompare(y.name,'nl'),m=$('sort').value;
+ if(m==='art')view.sort((x,y)=>byWho(x,y)||x.release_date.localeCompare(y.release_date)||byName(x,y));
+ if(m==='year')view.sort((x,y)=>year(x).localeCompare(year(y))||byWho(x,y)||byName(x,y))}
+function draw(){const pages=Math.max(1,Math.ceil(view.length/36));page=Math.min(page,pages-1);$('cab').replaceChildren();
+ for(const a of view.slice(page*36,page*36+36)){const cel=btn(a,'cel'),cube=el('span','cube'),f=el('span','fr'),cap=el('span','cap');f.style.backgroundImage=art(a,1);cube.append(f);
+  cap.append(el('b','',who(a)),el('span','',($('sort').value==='year'?a.release_date.slice(0,4)+' · ':'')+a.name));cel.onclick=()=>pick(a,f);cel.append(cube,cap);$('cab').append(cel)}
  $('pg').textContent=`${page+1} / ${pages} · ${view.length} albums${done?'':' (laden…)'}`;$('prev').disabled=!page;$('next').disabled=page>=pages-1}
 const refresh=()=>{filter();draw()};
-$('q').oninput=$('sort').onchange=()=>{page=0;refresh()};
+$('sort').value=ls.get('sort')||'new';$('q').oninput=$('sort').onchange=()=>{ls.set('sort',$('sort').value);page=0;refresh()};
+let shelfY=0,remote='';
+function openPlayer(){if(!$('play').hidden)return;shelfY=scrollY;$('lib').hidden=true;$('play').hidden=false;history.pushState({play:1},'');scrollTo(0,0)}
+function openShelf(){$('play').hidden=true;$('lib').hidden=false;$('nu').hidden=!current;if(current)$('nu').textContent='Draaitafel: '+current.name+' ›';scrollTo(0,shelfY)}
+onpopstate=()=>{if(history.state&&history.state.play){$('lib').hidden=true;$('play').hidden=false}else openShelf()};
+$('back').onclick=()=>history.back();$('nu').onclick=openPlayer;
 $('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};
 async function load(){for(let o=0;;o+=50){const d=await api('/me/albums?limit=50&offset='+o);all.push(...d.items.map(i=>i.album));done=!d.next;if(o===0||done)refresh();else{filter();$('pg').textContent=`${page+1} / ${Math.ceil(view.length/36)} · ${view.length} albums (laden…)`;$('next').disabled=false}if(done)break}}
 function mmss(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -97,22 +109,25 @@ async function start(a,uri){$('err').textContent='';try{if(MOB&&!force){const p=
   force=false;if(MOB){await devices();device=$('dev').value;if(!device)throw new Error('Geen speler gevonden. Open Spotify op je gsm, kom terug en tik opnieuw.')}
   if(!device)throw new Error('De speler is nog niet klaar. Wacht even en klik opnieuw.');
   if(player)player.activateElement();await api('/me/player/play?device_id='+device,{method:'PUT',body:JSON.stringify({context_uri:a.uri,offset:{uri}})});if(MOB)setTimeout(poll,800)}catch(e){$('err').textContent=e.message}}
-function follow(al,t){if(current&&(current.uri===al.uri||current.name===al.name&&who(current)===who(t)))return;
+function follow(al,t){if(al.uri===remote)return;const prev=remote;remote=al.uri;
+ if(current&&same(current,al,t))return;
+ if(current&&!$('play').hidden&&current.uri!==prev)return;
  const a=all.find(x=>x.uri===al.uri)||all.find(x=>x.name===al.name&&who(x)===who(t))||{id:al.uri.split(':').pop(),uri:al.uri,name:al.name,images:al.images,artists:t.artists,release_date:'',tracks:{items:[],total:50}};
- current=a;show(a);$('slv').style.backgroundImage=art(a);$('lbl').style.backgroundImage=art(a,1)}
+ current=a;show(a);$('slv').style.backgroundImage=art(a);$('lbl').style.backgroundImage=art(a,1);if(!$('lib').hidden){$('nu').hidden=false;$('nu').textContent='Draaitafel: '+a.name+' ›'}}
+const same=(a,al,t)=>a.uri===al.uri||a.name===al.name&&who(a)===who(t);
 function show(a){$('t').textContent=a.name;$('a').textContent=who(a)+(a.release_date?' · '+a.release_date.slice(0,4):'');$('err').textContent='';$('tl').replaceChildren();list(a).catch(e=>$('err').textContent=e.message)}
-function pick(a,from){current=a;if(player){player.activateElement();player.pause()}if(MOB)document.querySelector('aside').scrollIntoView({behavior:'smooth'});$('deck').className='deck wood';$('pp').hidden=true;
- const r1=from.getBoundingClientRect(),r2=$('slv').getBoundingClientRect(),f=el('div','fly');f.style.backgroundImage=art(a,1);
+function pick(a,from){const r1=from.getBoundingClientRect();current=a;openPlayer();$('deck').className='deck wood';$('pp').hidden=true;
+ const r2=$('slv').getBoundingClientRect(),f=el('div','fly');f.style.backgroundImage=art(a,1);$('slv').style.backgroundImage='';$('lbl').style.backgroundImage='';
  const set=r=>Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});set(r1);document.body.append(f);requestAnimationFrame(()=>requestAnimationFrame(()=>set(r2)));
  setTimeout(()=>{f.remove();if(current!==a)return;$('slv').style.backgroundImage=art(a);$('lbl').style.backgroundImage=art(a,1);$('deck').classList.add('on')},680);
  show(a)}
-function state(s,t){playing=t.linked_from&&t.linked_from.uri||t.uri;$('deck').classList.toggle('playing',!s.paused);if(!s.paused)$('deck').classList.add('on');$('pp').hidden=false;$('pp').textContent=s.paused?'Verder':'Pauze';mark()}
+function state(s,t){const mine=current&&t.album&&same(current,t.album,t);playing=t.linked_from&&t.linked_from.uri||t.uri;$('deck').classList.toggle('playing',!!mine&&!s.paused);if(mine){$('deck').classList.add('on');$('pp').textContent=s.paused?'Verder':'Pauze'}$('pp').hidden=!mine;mark()}
 async function devices(){const d=await api('/me/player/devices'),sel=$('dev'),was=sel.value||ls.get('dev'),list=d.devices.filter(x=>!x.is_restricted);
  sel.replaceChildren(...list.map(x=>{const o=el('option','',x.name+(x.type==='Smartphone'?' (gsm)':''));o.value=x.id;return o}));
  const pref=list.find(x=>x.id===was)||list.find(x=>x.type==='Smartphone')||list[0];if(pref)sel.value=pref.id}
 let paused=true,busy=false;
 async function poll(){if(busy||document.hidden)return;busy=true;try{const p=await api('/me/player');if(p&&p.item&&p.item.album){paused=!p.is_playing;if(!paused)follow(p.item.album,p.item);
-   if(!paused||current&&current.uri===p.item.album.uri)state({paused},p.item)}}catch(e){$('err').textContent=e.message}busy=false}
+   state({paused},p.item)}}catch(e){$('err').textContent=e.message}busy=false}
 window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Platenkast',volume:.8,getOAuthToken:cb=>token().then(cb)});
  player.addListener('ready',e=>device=e.device_id);player.addListener('not_ready',()=>device=null);
  for(const ev of ['initialization_error','authentication_error','account_error','playback_error'])player.addListener(ev,e=>$('err').textContent=e.message);
