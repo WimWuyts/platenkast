@@ -55,7 +55,7 @@ main#app{display:block;max-width:1200px}.cab{grid-template-columns:repeat(6,minm
 <input id="cid" aria-label="Client ID" placeholder="Client ID"></details><p><button class="act" id="login">Verbind met Spotify</button></p><p id="serr" role="alert"></p></div>
 <main id="app" hidden><section id="lib"><button class="act" id="nu" hidden></button><button class="act" id="gaps">＋ Aanvullen</button><button class="act" id="dbl" hidden></button><button class="act" id="hid" hidden></button><div class="bar"><h1>Platenkast van Wim</h1><input id="q" type="search" placeholder="Zoek artiest of album" aria-label="Zoek"><select id="sort" aria-label="Volgorde"><option value="new">Laatst toegevoegd</option><option value="art">Artiest A-Z</option><option value="year">Jaartal</option></select></div>
 <div class="cab" id="cab"></div><div class="pager"><button class="act" id="prev">‹ Vorige</button><span id="pg" aria-live="polite"></span><button class="act" id="next">Volgende ›</button></div></section>
-<section id="gview" hidden><button class="act" id="gback">‹ Platenkast</button><div class="bar"><h1>Aanvullen</h1><select id="gsel" aria-label="Lijst"></select></div><p id="gmsg" role="status"></p><div class="cab" id="gcab"></div><div class="pager"><button class="act" id="gmore">Toon er meer</button></div></section>
+<section id="gview" hidden><button class="act" id="gback">‹ Platenkast</button><div class="bar"><h1>Aanvullen</h1><select id="gsel" aria-label="Lijst"></select></div><details><summary>Mijn keuzelijst plakken</summary><textarea id="imp" rows="6" style="width:100%" placeholder="Artiest — Album, één per regel"></textarea><button class="act" id="impgo">Zet in mijn kast</button><p id="impmsg" role="status" style="white-space:pre-line"></p></details><p id="gmsg" role="status"></p><div class="cab" id="gcab"></div><div class="pager"><button class="act" id="gmore">Toon er meer</button></div></section>
 <section id="dview" hidden><button class="act" id="dback">‹ Platenkast</button><div class="bar"><h1>Dubbels</h1></div><p>Deze versies staan niet meer in je kast. Met de knop onderaan haal je ze ook uit je Spotify-bibliotheek. Haal het vinkje weg bij wat je wil houden.</p><ul id="dlist" style="list-style:none;padding:0"></ul><p id="dmsg" role="status"></p><button class="act" id="dgo"></button></section>
 <dialog id="menu"><b id="mname"></b><button class="act" id="mhide">Uit mijn kast</button><button class="act" id="mdel">Ook uit Spotify verwijderen</button><button class="act" id="mno">Annuleren</button></dialog>
 <section id="hview" hidden><button class="act" id="hback">‹ Platenkast</button><div class="bar"><h1>Verborgen</h1></div><ul id="hlist" style="list-style:none;padding:0"></ul></section>
@@ -121,6 +121,21 @@ async function gshow(){const mine=gtoken,list_=GAPS[$('gsel').value].map(x=>x.sp
 function gload(){gtoken++;gpos=0;$('gcab').replaceChildren();gshow().catch(e=>$('gmsg').textContent=e.message)}
 $('gsel').append(...Object.keys(GAPS).map(k=>el('option','',k)));$('gsel').onchange=gload;$('gmore').onclick=()=>gshow().catch(e=>$('gmsg').textContent=e.message);
 $('gaps').onclick=()=>{if(!done){$('gaps').textContent='Kast laadt nog…';setTimeout(()=>$('gaps').textContent='＋ Aanvullen',1500);return}$('lib').hidden=true;$('gview').hidden=false;history.pushState({gaps:1},'');scrollTo(0,0);gload()};
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function patient(f){for(let i=0;;i++){try{return await f()}catch(e){if(i>5||!/429/.test(e.message))throw e;await pause(3000*(i+1))}}}
+$('impgo').onclick=async()=>{const lines=$('imp').value.split('\n').map(x=>x.split(/\s+[—–|]\s+/)).filter(x=>x.length>1),miss=[];let added=0,had=0,i=0;$('impgo').disabled=true;
+ if(!lines.length){$('impmsg').textContent='Geen regels gevonden in de vorm Artiest — Album.';$('impgo').disabled=false;return}
+ try{for(const[w,...rest]of lines){const n=rest.join(' - ');$('impmsg').textContent=`${++i} van ${lines.length}: ${w} – ${n}`;
+  if(owned(w,n)){had++;continue}
+  const d=await patient(()=>api('/search?type=album&limit=10&q='+encodeURIComponent(n+' '+w)));
+  const mine=d.albums.items.filter(x=>x&&x.total_tracks>=4&&x.artists.some(y=>{const a=plain(y.name),b=plain(w);return a===b||a==='the'+b||'the'+a===b}));
+  const want=plain(strip(n))||plain(n),name=x=>plain(strip(x.name))||plain(x.name);
+  const c=mine.filter(x=>name(x)===want).sort((x,y)=>x.total_tracks-y.total_tracks)[0]||mine.find(x=>name(x).startsWith(want));
+  if(!c){miss.push(w+' — '+n);continue}
+  await patient(()=>api('/me/library?uris='+encodeURIComponent(c.uri),{method:'PUT'}));all.unshift(await patient(()=>api('/albums/'+c.id)));added++;await pause(120)}
+  refresh();$('impmsg').textContent=`${added} toegevoegd, ${had} had je al.`+(miss.length?`\nNiet gevonden (${miss.length}):\n`+miss.join('\n'):'')}
+ catch(e){refresh();if(/403|401/.test(e.message)){ls.del('rt');setup('Meld je opnieuw aan en plak je lijst daarna nog eens.')}else $('impmsg').textContent=`${added} toegevoegd, dan gestopt: ${e.message}`}
+ $('impgo').disabled=false};
 $('gback').onclick=()=>history.back();
 const edition=a=>a.name+' · '+(a.total_tracks||a.tracks.total)+' nummers'+(a.release_date?' · '+a.release_date.slice(0,4):'');
 function dcount(){const n=$('dlist').querySelectorAll('input:checked').length;$('dgo').textContent='Verwijder '+n+' uit Spotify';$('dgo').disabled=!n}
