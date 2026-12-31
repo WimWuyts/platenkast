@@ -40,7 +40,7 @@ input,select{font:inherit;background:#1d1815;color:#eee4d3;border:1px solid #6b5
 #tl li.now,#tl li.now i,#tl li.now em{color:#e8c493}#tl li.now b{font-weight:600}
 .pager{display:flex;justify-content:center;gap:14px;align-items:center;margin-top:28px}
 #setup{max-width:620px;margin:60px auto;padding:0 24px}#setup input{width:100%;margin:8px 0}#setup code{background:#0006;padding:2px 6px;border-radius:4px;user-select:all}
-.cube{min-width:0}#out{margin:0 0 12px}@media(max-width:700px){main{padding:12px;gap:20px}.cab{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}h1{font-size:24px}input[type=search]{flex:1}}.fr.leeg{visibility:hidden}
+.cube{min-width:0}#out{margin:0 0 12px}@media(max-width:700px){main{padding:12px;gap:20px}.cab{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}h1{font-size:24px}input[type=search]{flex:1}}.fr.leeg{visibility:hidden}#vol{display:flex;gap:10px;align-items:center;margin:0 0 12px}#vol input{flex:1;padding:0}
 main#app{display:block;max-width:1200px}.cab{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
 .cel{display:flex;flex-direction:column;min-width:0;background:none;text-align:left}.cel .cube{display:flex;align-items:flex-end;justify-content:center;padding:0 6%}
 .cel .fr{display:block;flex:none;width:100%;margin:0}.cel:hover .fr,.cel:focus-visible .fr{transform:translateY(-6px)}
@@ -56,7 +56,7 @@ main#app{display:block;max-width:1200px}.cab{grid-template-columns:repeat(6,minm
 <main id="app" hidden><section id="lib"><button class="act" id="nu" hidden></button><div class="bar"><h1>Platenkast van Wim</h1><input id="q" type="search" placeholder="Zoek artiest of album" aria-label="Zoek"><select id="sort" aria-label="Volgorde"><option value="new">Laatst toegevoegd</option><option value="art">Artiest A-Z</option><option value="year">Jaartal</option></select></div>
 <div class="cab" id="cab"></div><div class="pager"><button class="act" id="prev">‹ Vorige</button><span id="pg" aria-live="polite"></span><button class="act" id="next">Volgende ›</button></div></section>
 <aside id="play" hidden><button class="act" id="back">‹ Platenkast</button><div class="cols"><div><div class="deck wood" id="deck" style="background-color:#5a3620"><div class="mat"><div class="lp"><div class="spin"><div class="lbl" id="lbl"></div></div><div class="sheen"></div><div class="pin"></div></div></div><div class="arm"></div></div>
-<div class="info"><div class="sleeve" id="slv"></div><div><h2 id="t">Kies een plaat</h2><p id="a">Kies een hoes in de kast.</p><button class="act" id="pp" hidden>Pauze</button></div></div><div id="out" hidden><label>Speel op <select id="dev"></select></label> <a class="act" href="spotify:">Spotify openen</a></div><p id="err" role="alert"></p></div><ol id="tl"></ol></div></aside></main><script>
+<div class="info"><div class="sleeve" id="slv"></div><div><h2 id="t">Kies een plaat</h2><p id="a">Kies een hoes in de kast.</p><button class="act" id="pp" hidden>Pauze</button></div></div><div id="out" hidden><label>Speel op <select id="dev"></select></label> <a class="act" href="spotify:">Spotify openen</a></div><label id="vol" hidden>Volume <input type="range" id="volr" min="0" max="100"></label><p id="err" role="alert"></p></div><ol id="tl"></ol></div></aside></main><script>
 const $=id=>document.getElementById(id),URI=location.origin+location.pathname,MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
 const SCOPE='streaming user-read-email user-read-private user-library-read user-modify-playback-state user-read-playback-state';
 const ls={get:k=>localStorage.getItem(k),set:(k,v)=>localStorage.setItem(k,v),del:k=>localStorage.removeItem(k)};
@@ -100,9 +100,10 @@ function mark(){document.querySelectorAll('#tl li.tr').forEach(l=>l.classList.to
 async function list(a){const tr=[...a.tracks.items];for(let o=tr.length;o<a.tracks.total;o+=50){const d=await api(`/albums/${a.id}/tracks?limit=50&offset=${o}`);tr.push(...d.items);if(!d.items.length)break}
  if(current!==a)return;$('tl').replaceChildren();const half=Math.ceil(tr.length/2);
  tr.forEach((t,k)=>{if(k===0||k===half)$('tl').append(el('li','side','Kant '+(k?'B':'A')));const l=el('li','tr');l.tabIndex=0;l.setAttribute('role','button');l.dataset.uri=t.uri;
-  l.append(el('i','',k+1),el('b','',t.name),el('em','',mmss(t.duration_ms)));l.onclick=()=>start(a,t.uri);l.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();start(a,t.uri)}};$('tl').append(l)});mark()}
+  l.append(el('i','',k+1),el('b','',t.name),el('em','',mmss(t.duration_ms)));l.onclick=()=>start(a,t.uri,k+1);l.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();start(a,t.uri,k+1)}};$('tl').append(l)});mark()}
 let force=false;
-async function start(a,uri){$('err').textContent='';try{if(MOB&&!force){const p=await api('/me/player');if(p&&p.device&&p.device.is_restricted){
+async function start(a,uri,n){$('err').textContent='';try{const r=room();if(r){await sonosPlay(r,a,n);setTimeout(poll,800);return}
+  if(MOB&&!force&&!NAT){const p=await api('/me/player');if(p&&p.device&&p.device.is_restricted){
    try{await api('/me/player/play',{method:'PUT',body:JSON.stringify({context_uri:a.uri,offset:{uri}})});setTimeout(poll,800)}
    catch(e){const l=el('a','act','Open dit album in Spotify');l.href=a.uri;$('err').replaceChildren(el('span','','Je muziek speelt op '+p.device.name+'. Start dit album daar via Spotify. '),l)}
    return}}
@@ -122,11 +123,40 @@ function pick(a,from){const r1=from.getBoundingClientRect();current=a;openPlayer
  setTimeout(()=>{f.remove();if(current!==a)return;$('slv').style.backgroundImage=art(a);$('lbl').style.backgroundImage=art(a,1);$('deck').classList.add('on')},680);
  show(a)}
 function state(s,t){const mine=current&&t.album&&same(current,t.album,t);playing=t.linked_from&&t.linked_from.uri||t.uri;$('deck').classList.toggle('playing',!!mine&&!s.paused);if(mine){$('deck').classList.add('on');$('pp').textContent=s.paused?'Verder':'Pauze'}$('pp').hidden=!mine;mark()}
+const NAT=window.SonosNative,wait={};let seq=0,rooms=[];
+window.__sonos=(id,ok,text)=>{const w=wait[id];if(!w)return;delete wait[id];ok?w.res(text):w.rej(new Error(text))};
+const native=f=>new Promise((res,rej)=>{const id=++seq;wait[id]={res,rej};setTimeout(()=>window.__sonos(id,false,'Sonos antwoordt niet. Zit je gsm op dezelfde wifi?'),9000);f(id)});
+const xml=t=>new DOMParser().parseFromString(t,'text/xml'),tag=(d,n)=>{const e=d.getElementsByTagName(n)[0];return e?e.textContent:''};
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const SVC={av:['/MediaRenderer/AVTransport/Control','AVTransport'],zone:['/ZoneGroupTopology/Control','ZoneGroupTopology'],vol:['/MediaRenderer/GroupRenderingControl/Control','GroupRenderingControl']};
+async function soap(ip,svc,action,args={}){const[path,name]=SVC[svc],type=`urn:schemas-upnp-org:service:${name}:1`;
+ const body=`<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:${action} xmlns:u="${type}">${Object.entries(args).map(([k,v])=>`<${k}>${esc(v)}</${k}>`).join('')}</u:${action}></s:Body></s:Envelope>`;
+ try{return xml(await native(id=>NAT.soap(id,ip,path,type+'#'+action,body)))}
+ catch(e){const c=(e.message.match(/<errorCode>(\d+)/)||[])[1];throw new Error(c?`Sonos weigert ${action} (code ${c}).`:e.message)}}
+async function findRooms(){const ip=await native(id=>NAT.discover(id)),state=xml(tag(await soap(ip,'zone','GetZoneGroupState'),'ZoneGroupState'));
+ rooms=[...state.getElementsByTagName('ZoneGroup')].map(g=>{const id=g.getAttribute('Coordinator'),m=[...g.getElementsByTagName('ZoneGroupMember')],c=m.find(x=>x.getAttribute('UUID')===id),
+  name=[...new Set(m.filter(x=>x.getAttribute('Invisible')!=='1').map(x=>x.getAttribute('ZoneName')))].join(' + ');
+  return c&&name?{id,name,ip:new URL(c.getAttribute('Location')).hostname}:null}).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'nl'))}
+const room=()=>rooms.find(r=>'sonos:'+r.id===$('dev').value);
+async function sonosPlay(r,a,n){const enc='spotify%3aalbum%3a'+a.id,av=(act,args)=>soap(r.ip,'av',act,{InstanceID:0,...args});
+ const meta=`<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"><item id="00040000${enc}" restricted="true"><dc:title>${esc(a.name)}</dc:title><upnp:class>object.container.album.musicAlbum</upnp:class><desc id="cdudn" nameSpace="urn:schemas-rinconnetworks-com:metadata-1-0/">SA_RINCON2311_X_#Svc2311-0-Token</desc></item></DIDL-Lite>`;
+ await av('RemoveAllTracksFromQueue');
+ try{await av('AddURIToQueue',{EnqueuedURI:'x-rincon-cpcontainer:1004206c'+enc,EnqueuedURIMetaData:meta,DesiredFirstTrackNumberEnqueued:0,EnqueueAsNext:0})}
+ catch(e){throw new Error(e.message+' Controleer in de Sonos-app of Spotify als dienst gekoppeld is.')}
+ await av('SetAVTransportURI',{CurrentURI:`x-rincon-queue:${r.id}#0`,CurrentURIMetaData:''});await av('Seek',{Unit:'TRACK_NR',Target:n});await av('Play',{Speed:1})}
+async function sonosPoll(r){const st=tag(await soap(r.ip,'av','GetTransportInfo',{InstanceID:0}),'CurrentTransportState'),pos=await soap(r.ip,'av','GetPositionInfo',{InstanceID:0});
+ paused=!(st==='PLAYING'||st==='TRANSITIONING');const m=xml(tag(pos,'TrackMetaData')||'<x/>'),album=tag(m,'upnp:album'),by=tag(m,'dc:creator'),u=decodeURIComponent(tag(pos,'TrackURI')).match(/spotify:track:\w+/);
+ if(!u||!album)return;const hit=all.find(x=>x.name===album&&x.artists.some(y=>y.name===by))||all.find(x=>x.name===album);
+ const al=hit||{uri:'sonos:'+album,name:album,images:[]},t={uri:u[0],album:al,artists:hit?hit.artists:[{name:by}]};
+ if(hit&&!paused)follow(al,t);state({paused},t)}
+async function volume(){const r=room();$('vol').hidden=!r;if(r)$('volr').value=tag(await soap(r.ip,'vol','GetGroupVolume',{InstanceID:0}),'CurrentVolume')}
+$('volr').onchange=async()=>{const r=room();if(r)try{await soap(r.ip,'vol','SetGroupVolume',{InstanceID:0,DesiredVolume:$('volr').value})}catch(e){$('err').textContent=e.message}};
 async function devices(){const d=await api('/me/player/devices'),sel=$('dev'),was=sel.value||ls.get('dev'),list=d.devices.filter(x=>!x.is_restricted);
- sel.replaceChildren(...list.map(x=>{const o=el('option','',x.name+(x.type==='Smartphone'?' (gsm)':''));o.value=x.id;return o}));
- const pref=list.find(x=>x.id===was)||list.find(x=>x.type==='Smartphone')||list[0];if(pref)sel.value=pref.id}
+ sel.replaceChildren(...[...list.map(x=>[x.id,x.name+(x.type==='Smartphone'?' (gsm)':'')]),...rooms.map(r=>['sonos:'+r.id,r.name+' (Sonos)'])].map(([v,n])=>{const o=el('option','',n);o.value=v;return o}));
+ const pref=[...sel.options].find(o=>o.value===was)?was:(list.find(x=>x.type==='Smartphone')||list[0]||{}).id||(rooms[0]&&'sonos:'+rooms[0].id);if(pref)sel.value=pref}
+async function sonosStart(){try{await findRooms();await devices();await volume()}catch(e){$('err').textContent=e.message}}
 let paused=true,busy=false;
-async function poll(){if(busy||document.hidden)return;busy=true;try{const p=await api('/me/player');if(p&&p.item&&p.item.album){paused=!p.is_playing;if(!paused)follow(p.item.album,p.item);
+async function poll(){if(busy||document.hidden)return;busy=true;try{const r=room();if(r){await sonosPoll(r);busy=false;return}const p=await api('/me/player');if(p&&p.item&&p.item.album){paused=!p.is_playing;if(!paused)follow(p.item.album,p.item);
    state({paused},p.item)}}catch(e){$('err').textContent=e.message}busy=false}
 window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Platenkast',volume:.8,getOAuthToken:cb=>token().then(cb)});
  player.addListener('ready',e=>device=e.device_id);player.addListener('not_ready',()=>device=null);
@@ -134,14 +164,14 @@ window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Platen
  player.addListener('player_state_changed',s=>{if(!s)return;const t=s.track_window.current_track;if(!s.paused&&t.album)follow(t.album,t);state(s,t)});
  player.addListener('autoplay_failed',()=>$('err').textContent='Klik één keer op Verder, dan mag de browser geluid afspelen.');
  player.connect()};
-$('pp').onclick=async()=>{if(!MOB)return player.togglePlay();try{await api('/me/player/'+(paused?'play':'pause'),{method:'PUT'});setTimeout(poll,700)}catch(e){$('err').textContent=e.message}};
-$('dev').onchange=async()=>{force=true;ls.set('dev',$('dev').value);try{if(!paused)await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[$('dev').value],play:true})})}catch(e){$('err').textContent=e.message}};
+$('pp').onclick=async()=>{if(!MOB)return player.togglePlay();try{const r=room();if(r){await soap(r.ip,'av',paused?'Play':'Pause',paused?{InstanceID:0,Speed:1}:{InstanceID:0});setTimeout(poll,700);return}await api('/me/player/'+(paused?'play':'pause'),{method:'PUT'});setTimeout(poll,700)}catch(e){$('err').textContent=e.message}};
+$('dev').onchange=async()=>{force=true;ls.set('dev',$('dev').value);try{await volume();if(room()){setTimeout(poll,300);return}if(!paused)await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[$('dev').value],play:true})})}catch(e){$('err').textContent=e.message}};
 (async()=>{const p=new URLSearchParams(location.search),code=p.get('code');
  try{if(p.get('error'))throw new Error('Toestemming geweigerd.');
   if(code){history.replaceState({},'',location.pathname);await grant({grant_type:'authorization_code',code,redirect_uri:URI,code_verifier:sessionStorage.getItem('v')})}
   if(!ls.get('rt'))return setup();await token()}catch(e){ls.del('rt');return setup(e.message)}
  $('app').hidden=false;
- if(MOB){$('out').hidden=false;devices().catch(e=>$('err').textContent=e.message);poll();setInterval(poll,4000);document.onvisibilitychange=()=>{if(!document.hidden){devices().catch(()=>{});poll()}}}
+ if(MOB){$('out').hidden=false;devices().catch(e=>$('err').textContent=e.message);if(NAT)sonosStart();poll();setInterval(poll,4000);document.onvisibilitychange=()=>{if(!document.hidden){NAT?sonosStart():devices().catch(()=>{});poll()}}}
  else{const s=el('script');s.src='https://sdk.scdn.co/spotify-player.js';document.head.append(s)}
  load().catch(e=>$('err').textContent=e.message)})();
 </script></body></html>
