@@ -89,7 +89,12 @@ async function list(a){const tr=[...a.tracks.items];for(let o=tr.length;o<a.trac
  if(current!==a)return;$('tl').replaceChildren();const half=Math.ceil(tr.length/2);
  tr.forEach((t,k)=>{if(k===0||k===half)$('tl').append(el('li','side','Kant '+(k?'B':'A')));const l=el('li','tr');l.tabIndex=0;l.setAttribute('role','button');l.dataset.uri=t.uri;
   l.append(el('i','',k+1),el('b','',t.name),el('em','',mmss(t.duration_ms)));l.onclick=()=>start(a,t.uri);l.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();start(a,t.uri)}};$('tl').append(l)});mark()}
-async function start(a,uri){$('err').textContent='';try{if(MOB){await devices();device=$('dev').value;if(!device)throw new Error('Geen speler gevonden. Open Spotify op je gsm, kom terug en tik opnieuw.')}
+let force=false;
+async function start(a,uri){$('err').textContent='';try{if(MOB&&!force){const p=await api('/me/player');if(p&&p.device&&p.device.is_restricted){
+   try{await api('/me/player/play',{method:'PUT',body:JSON.stringify({context_uri:a.uri,offset:{uri}})});setTimeout(poll,800)}
+   catch(e){const l=el('a','act','Open dit album in Spotify');l.href=a.uri;$('err').replaceChildren(el('span','','Je muziek speelt op '+p.device.name+'. Start dit album daar via Spotify. '),l)}
+   return}}
+  force=false;if(MOB){await devices();device=$('dev').value;if(!device)throw new Error('Geen speler gevonden. Open Spotify op je gsm, kom terug en tik opnieuw.')}
   if(!device)throw new Error('De speler is nog niet klaar. Wacht even en klik opnieuw.');
   if(player)player.activateElement();await api('/me/player/play?device_id='+device,{method:'PUT',body:JSON.stringify({context_uri:a.uri,offset:{uri}})});if(MOB)setTimeout(poll,800)}catch(e){$('err').textContent=e.message}}
 function follow(al,t){if(current&&(current.uri===al.uri||current.name===al.name&&who(current)===who(t)))return;
@@ -115,7 +120,7 @@ window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Platen
  player.addListener('autoplay_failed',()=>$('err').textContent='Klik één keer op Verder, dan mag de browser geluid afspelen.');
  player.connect()};
 $('pp').onclick=async()=>{if(!MOB)return player.togglePlay();try{await api('/me/player/'+(paused?'play':'pause'),{method:'PUT'});setTimeout(poll,700)}catch(e){$('err').textContent=e.message}};
-$('dev').onchange=async()=>{ls.set('dev',$('dev').value);try{if(!paused)await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[$('dev').value],play:true})})}catch(e){$('err').textContent=e.message}};
+$('dev').onchange=async()=>{force=true;ls.set('dev',$('dev').value);try{if(!paused)await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[$('dev').value],play:true})})}catch(e){$('err').textContent=e.message}};
 (async()=>{const p=new URLSearchParams(location.search),code=p.get('code');
  try{if(p.get('error'))throw new Error('Toestemming geweigerd.');
   if(code){history.replaceState({},'',location.pathname);await grant({grant_type:'authorization_code',code,redirect_uri:URI,code_verifier:sessionStorage.getItem('v')})}
