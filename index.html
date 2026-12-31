@@ -64,9 +64,9 @@ const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const cid=()=>ls.get('cid')||'c46f33feb74a4da0966bc08de679643b';
 function setup(msg){$('app').hidden=true;$('setup').hidden=false;$('cid').value=cid();$('serr').textContent=msg||''}
-$('login').onclick=async()=>{const id=$('cid').value.trim();if(!id)return;ls.set('cid',id);const v=b64(crypto.getRandomValues(new Uint8Array(48)));sessionStorage.setItem('v',v);
+$('login').onclick=async()=>{const id=$('cid').value.trim();if(!id)return;ls.set('cid',id);const v=b64(crypto.getRandomValues(new Uint8Array(48)));sessionStorage.setItem('v',v);ls.set('v',v);
  const c=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
- location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:URI,scope:SCOPE,code_challenge_method:'S256',code_challenge:c})};
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:URI,scope:SCOPE,code_challenge_method:'S256',code_challenge:c,...(window.SonosNative?{state:'app'}:{})})};
 async function grant(p){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:cid(),...p})});
  if(!r.ok)throw new Error('Aanmelden mislukt ('+r.status+').');const d=await r.json();ls.set('at',d.access_token);ls.set('exp',Date.now()+(d.expires_in-60)*1000);if(d.refresh_token)ls.set('rt',d.refresh_token)}
 async function token(){if(Date.now()>+ls.get('exp'))await grant({grant_type:'refresh_token',refresh_token:ls.get('rt')});return ls.get('at')}
@@ -167,8 +167,11 @@ window.onSpotifyWebPlaybackSDKReady=()=>{player=new Spotify.Player({name:'Platen
 $('pp').onclick=async()=>{if(!MOB)return player.togglePlay();try{const r=room();if(r){await soap(r.ip,'av',paused?'Play':'Pause',paused?{InstanceID:0,Speed:1}:{InstanceID:0});setTimeout(poll,700);return}await api('/me/player/'+(paused?'play':'pause'),{method:'PUT'});setTimeout(poll,700)}catch(e){$('err').textContent=e.message}};
 $('dev').onchange=async()=>{force=true;ls.set('dev',$('dev').value);try{await volume();if(room()){setTimeout(poll,300);return}if(!paused)await api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[$('dev').value],play:true})})}catch(e){$('err').textContent=e.message}};
 (async()=>{const p=new URLSearchParams(location.search),code=p.get('code');
+ if(p.get('state')==='app'&&!window.SonosNative&&code){history.replaceState({},'',location.pathname);const l=el('a','act','Terug naar de Platenkast-app');
+  l.href='intent://callback?code='+encodeURIComponent(code)+'#Intent;scheme=platenkast;package=be.wimwuyts.platenkast;end';
+  $('setup').replaceChildren(el('h1','','Aangemeld'),el('p','','Tik op de knop om verder te gaan in de app.'),l);$('setup').hidden=false;return}
  try{if(p.get('error'))throw new Error('Toestemming geweigerd.');
-  if(code){history.replaceState({},'',location.pathname);await grant({grant_type:'authorization_code',code,redirect_uri:URI,code_verifier:sessionStorage.getItem('v')})}
+  if(code){history.replaceState({},'',location.pathname);await grant({grant_type:'authorization_code',code,redirect_uri:URI,code_verifier:sessionStorage.getItem('v')||ls.get('v')})}
   if(!ls.get('rt'))return setup();await token()}catch(e){ls.del('rt');return setup(e.message)}
  $('app').hidden=false;
  if(MOB){$('out').hidden=false;devices().catch(e=>$('err').textContent=e.message);if(NAT)sonosStart();poll();setInterval(poll,4000);document.onvisibilitychange=()=>{if(!document.hidden){NAT?sonosStart():devices().catch(()=>{});poll()}}}

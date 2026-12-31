@@ -46,12 +46,21 @@ public class MainActivity extends Activity {
                 String host = u.getHost() == null ? "" : u.getHost();
                 boolean inside = "https".equals(u.getScheme())
                     && (u.toString().startsWith(HOME) || host.equals("spotify.com") || host.endsWith(".spotify.com"));
-                if (inside) return false;
+                // Aanmelden bij Spotify gebeurt in de gewone browser: in dit venster loopt het vast.
+                if (inside && !u.toString().startsWith("https://accounts.spotify.com/authorize")) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
                 return true;
             }
         });
         web.loadUrl(HOME);
+    }
+
+    /** De browser stuurt na het aanmelden de code terug via platenkast://callback. */
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        Uri u = intent.getData();
+        if (u != null && "platenkast".equals(u.getScheme()) && u.getQueryParameter("code") != null)
+            web.loadUrl(HOME + "?code=" + Uri.encode(u.getQueryParameter("code")));
     }
 
     @Override public void onBackPressed() {
