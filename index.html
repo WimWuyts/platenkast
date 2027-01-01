@@ -77,7 +77,7 @@ async function grant(p){const r=await fetch('https://accounts.spotify.com/api/to
  if(!r.ok)throw new Error('Aanmelden mislukt ('+r.status+').');const d=await r.json();ls.set('at',d.access_token);ls.set('exp',Date.now()+(d.expires_in-60)*1000);if(d.refresh_token)ls.set('rt',d.refresh_token)}
 async function token(){if(Date.now()>+ls.get('exp'))await grant({grant_type:'refresh_token',refresh_token:ls.get('rt')});return ls.get('at')}
 async function api(path,opt={}){for(let i=0;i<5;i++){const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+await token()}});
-  if(r.status===429){await new Promise(s=>setTimeout(s,1000*(+r.headers.get('Retry-After')||3)));continue}
+  if(r.status===429){const w=+r.headers.get('Retry-After')||3;if(w>60)throw new Error('Spotify laat pas over '+Math.ceil(w/60)+' minuten weer iets toe (429).');await new Promise(s=>setTimeout(s,1000*w));continue}
   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('Spotify: '+r.status+' '+m)}
   const t=await r.text();try{return JSON.parse(t)}catch(e){return null}}throw new Error('Spotify is te druk. Probeer straks opnieuw.')}
 let all=[],view=[],page=0,player,device,current,playing='',done=false;
@@ -121,21 +121,35 @@ async function gshow(){const mine=gtoken,list_=GAPS[$('gsel').value].map(x=>x.sp
  $('gmore').disabled=gpos>=list_.length;$('gmsg').textContent=$('gcab').children.length?'':'Deze lijst heb je al volledig.'}
 function gload(){gtoken++;gpos=0;$('gcab').replaceChildren();gshow().catch(e=>$('gmsg').textContent=e.message)}
 $('gsel').append(...Object.keys(GAPS).map(k=>el('option','',k)));$('gsel').onchange=gload;$('gmore').onclick=()=>gshow().catch(e=>$('gmsg').textContent=e.message);
-$('gaps').onclick=()=>{if(!done){$('gaps').textContent='Kast laadt nog…';setTimeout(()=>$('gaps').textContent='＋ Aanvullen',1500);return}$('lib').hidden=true;$('gview').hidden=false;history.pushState({gaps:1},'');scrollTo(0,0);gload()};
+$('gaps').onclick=()=>{if(!done){$('gaps').textContent='Kast laadt nog…';setTimeout(()=>$('gaps').textContent='＋ Aanvullen',1500);return}$('lib').hidden=true;$('gview').hidden=false;history.pushState({gaps:1},'');scrollTo(0,0);gload();impshow()};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function patient(f){for(let i=0;;i++){try{return await f()}catch(e){if(i>5||!/429/.test(e.message))throw e;await pause(3000*(i+1))}}}
-$('impgo').onclick=async()=>{const lines=$('imp').value.split('\n').map(x=>x.split(/\s+[—–|]\s+/)).filter(x=>x.length>1),miss=[];let added=0,had=0,i=0;$('impgo').disabled=true;
- if(!lines.length){$('impmsg').textContent='Geen regels gevonden in de vorm Artiest — Album.';$('impgo').disabled=false;return}
- try{for(const[w,...rest]of lines){const n=rest.join(' - ');$('impmsg').textContent=`${++i} van ${lines.length}: ${w} – ${n}`;
-  if(owned(w,n)){had++;continue}
-  const d=await patient(()=>api('/search?type=album&limit=10&q='+encodeURIComponent(n+' '+w)));
-  const mine=d.albums.items.filter(x=>x&&x.total_tracks>=4&&x.artists.some(y=>{const a=plain(y.name),b=plain(w);return a===b||a==='the'+b||'the'+a===b}));
-  const want=plain(strip(n))||plain(n),name=x=>plain(strip(x.name))||plain(x.name);
-  const c=mine.filter(x=>name(x)===want).sort((x,y)=>x.total_tracks-y.total_tracks)[0]||mine.find(x=>name(x).startsWith(want));
-  if(!c){miss.push(w+' — '+n);continue}
-  await patient(()=>api('/me/library?uris='+encodeURIComponent(c.uri),{method:'PUT'}));all.unshift(await patient(()=>api('/albums/'+c.id)));added++;await pause(120)}
-  refresh();$('impmsg').textContent=`${added} toegevoegd, ${had} had je al.`+(miss.length?`\nNiet gevonden (${miss.length}):\n`+miss.join('\n'):'')}
- catch(e){refresh();if(/403|401/.test(e.message)){ls.del('rt');setup('Meld je opnieuw aan en plak je lijst daarna nog eens.')}else $('impmsg').textContent=`${added} toegevoegd, dan gestopt: ${e.message}`}
+const impget=()=>{try{return JSON.parse(ls.get('impstate'))||null}catch(e){return null}};
+const impsave=s=>ls.set('impstate',JSON.stringify(s));
+function impshow(){const s=impget();if(!s||s.klaar)return;$('imp').value=s.text;$('imp').closest('details').open=true;$('impmsg').textContent=`Vorige import is onderbroken: ${Object.keys(s.af).length} van ${s.totaal} verwerkt. Tik op “Zet in mijn kast” om verder te gaan.`}
+$('impgo').onclick=async()=>{const text=$('imp').value,lines=[...new Set(text.split('\n').map(x=>x.trim()).filter(x=>x.split(/\s+[—–|]\s+/).length>1))];
+ if(!lines.length){$('impmsg').textContent='Geen regels gevonden in de vorm Artiest — Album.';return}
+ if(!done){$('impmsg').textContent='Je kast is nog aan het laden. Wacht even en tik dan opnieuw.';return}
+ let s=impget();if(!s||s.klaar||s.text!==text)s={text,totaal:lines.length,af:{},klaar:false};impsave(s);
+ $('impgo').disabled=true;let lock;try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+ let batch=[],i=0;
+ const flush=async()=>{if(!batch.length)return;await patient(()=>api('/me/library?uris='+encodeURIComponent(batch.map(b=>b.uri).join(',')),{method:'PUT'}));for(const b of batch)s.af[b.line]='nieuw';batch=[];impsave(s)};
+ const telling=()=>{const v=Object.values(s.af),miss=Object.keys(s.af).filter(k=>s.af[k]==='weg');return`${v.filter(x=>x==='nieuw').length} toegevoegd, ${v.filter(x=>x==='had').length} had je al.`+(miss.length?`\nNiet gevonden (${miss.length}):\n`+miss.join('\n'):'')};
+ try{for(const line of lines){i++;if(s.af[line])continue;const[w,...rest]=line.split(/\s+[—–|]\s+/),n=rest.join(' - ');$('impmsg').textContent=`${i} van ${lines.length}: ${w} – ${n}`;
+   if(owned(w,n)){s.af[line]='had';continue}
+   const d=await patient(()=>api('/search?type=album&limit=10&q='+encodeURIComponent(n+' '+w)));
+   const mine=d.albums.items.filter(x=>x&&x.total_tracks>=4&&x.artists.some(y=>{const a=plain(y.name),b=plain(w);return a===b||a==='the'+b||'the'+a===b}));
+   const want=plain(strip(n))||plain(n),name=x=>plain(strip(x.name))||plain(x.name);
+   const c=mine.filter(x=>name(x)===want).sort((x,y)=>x.total_tracks-y.total_tracks)[0]||mine.find(x=>name(x).startsWith(want));
+   if(!c){s.af[line]='weg';impsave(s);continue}
+   batch.push({line,uri:c.uri});if(batch.length>=20)await flush();await pause(250)}
+  await flush();s.klaar=true;impsave(s);$('impmsg').textContent='Klaar. '+telling()}
+ catch(e){try{await flush()}catch(x){}impsave(s);
+  if(/403|401/.test(e.message)){ls.del('rt');setup('Meld je opnieuw aan. Daarna gaat de import verder waar hij stopte.');return}
+  $('impmsg').textContent=`Gestopt bij ${i} van ${lines.length}: ${e.message}\nTik later opnieuw op “Zet in mijn kast”, dan gaat hij hier verder.\n`+telling()}
+ try{lock&&lock.release()}catch(e){}
+ $('impmsg').textContent+='\nJe kast wordt ververst…';
+ try{all=[];done=false;await load();$('impmsg').textContent=$('impmsg').textContent.replace('\nJe kast wordt ververst…','')}catch(e){}
  $('impgo').disabled=false};
 let stoken=0,soff=0,stimer;
 async function srun(more){const q=$('sq').value.trim(),mine=++stoken;if(!more){soff=0;$('scab').replaceChildren()}$('smore').hidden=true;if(q.length<2){$('smsg').textContent='Typ een artiest of een album.';return}$('smsg').textContent='Zoeken…';
